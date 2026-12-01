@@ -273,6 +273,8 @@ wiki:
         url: /wiki/state-estimation/orb-slam3-setup-and-troubleshoot-guide/
       - title: Setting Up OptiTrack Mocap System
         url: /wiki/state-estimation/optitrack-mocap/
+      - title: Radar Odometry
+        url: /wiki/state-estimation/radar-odometry/
   - title: Programming
     url:  /wiki/programming/
     children:
