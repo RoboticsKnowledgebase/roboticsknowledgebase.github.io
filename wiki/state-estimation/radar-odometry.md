@@ -5,7 +5,7 @@ date: 2026-12-01 # YYYY-MM-DD
 title: "4D Imaging Radar Odometry: Point Cloud Representation, Sparsity, Elevation Noise and the Planar Simplification"
 ---
 
-This article explains the theory and the practical lessons from building a radar-only (IMU-free) odometry pipeline for a ground vehicle with a single 4D imaging radar. The implementation followed the open-source **Radar4Motion** method (Doppler ego-motion estimation, polar-grid RCS feature extraction and RCS-weighted scan-to-submap ICP), ported to ROS 2. The article focuses on why radar point clouds behave so differently from LiDAR point clouds. It covers what each field of a radar point means and where sparsity and noise come from. It also explains why **elevation is the weakest measurement**, and why restricting the estimator from SE(3) (6-DoF) to SE(2) (x, y, yaw) made odometry much more stable. If you are adapting a LiDAR odometry stack to radar, or debugging a radar odometry run that drifts out of plane, start here.
+This article explains the theory and the practical lessons from building a radar-only (IMU-free) odometry pipeline for a ground vehicle with a single 4D imaging radar. The implementation followed the open-source Radar4Motion method (Doppler ego-motion estimation, polar-grid RCS feature extraction and RCS-weighted scan-to-submap ICP), ported to ROS 2. The article focuses on why radar point clouds behave so differently from LiDAR point clouds. It covers what each field of a radar point means and where sparsity and noise come from. It also explains why elevation is the weakest measurement, and why restricting the estimator from SE(3) (6-DoF) to SE(2) (x, y, yaw) made odometry much more stable. If you are adapting a LiDAR odometry stack to radar, or debugging a radar odometry run that drifts out of plane, start here.
 
 ## Background: why radar odometry?
 
@@ -185,6 +185,8 @@ Middle-ground options if the vehicle does not stay on flat ground:
 
 ## The rest of the pipeline in brief
 
+![Overview of the Radar4Motion pipeline: IMU-free ego-motion estimation, polar-grid local RCS feature extraction, and RCS-weighted accumulated scans-to-submap matching (pipeline figure adapted from Kim et al., Radar4Motion)](/assets/images/radar-odometry/1796103056096_image.png)
+
 **1. IMU-free ego-motion estimation (ME-LSQ).** Fit $\mathbf{v}_s$ to the Doppler model with an outlier-robust least-squares scheme. Points whose measured Doppler disagrees with the fitted ego-velocity are moving objects (or noise) and are removed. Outputs: a static point cloud and an initial transform (velocity × $\Delta t$). This is radar's big advantage over LiDAR: dynamic-object removal comes almost free, within a single scan.
 
 **2. Polar-grid local RCS feature extraction.** Bin the static points into a polar grid (range × azimuth cells) and keep only the locally highest-RCS points in each cell, followed by local RCS normalization. A polar grid fits the sensor: cell width grows with range, as the angular uncertainty does, so near and far regions are treated fairly. Keeping local maxima (rather than a global RCS threshold) avoids keeping only a few very bright objects and keeps spatial coverage.
@@ -213,8 +215,10 @@ The `evo` package computes both directly from ROS 2 bags or TUM/KITTI files. Pub
 A 4D radar point is a CFAR detection with range, azimuth, elevation, Doppler and power, not a surface sample. It is sparse, and its noise is strongly anisotropic. Range and Doppler are precise, azimuth is moderate, and **elevation is the weakest channel**. For a ground vehicle, z, roll and pitch are estimated almost entirely from that weak channel, both in Doppler ego-velocity and in ICP. As a result, a 6-DoF radar odometry can rotate out of plane and turn forward motion into tens of metres of false height. Constraining the estimator to SE(2), with planar ICP, base-frame pose projection and a velocity-based yaw prior, removes those unobservable directions. In this project it turned an unstable pipeline into smooth, continuous radar-only odometry. The cost is an explicit flat-ground assumption, which must be validated with ground-truth metrics and revisited (soft constraints, ground estimation or an IMU) on uneven terrain.
 
 ## See Also:
-- Wiki pages on LiDAR odometry and ICP-based registration in this knowledgebase
-- Wiki pages on ROS TF and coordinate frames in this knowledgebase
+- [Registration Techniques in Robotics](/wiki/math/registration-techniques/)
+- [LIO-SAM with Velocity Undistortion & Dynamic Obstacle Filtering](/wiki/state-estimation/lio-sam-velocity-undistortion-and-dynamic-filtering/)
+- [Radar-Camera Sensor Fusion](/wiki/state-estimation/radar-camera-sensor-fusion/)
+- [Setting up the ROS Navigation Stack for Custom Robots](/wiki/state-estimation/ros-navigation/) (TF tree setup)
 
 ## Further Reading
 - [Radar4Motion source code (ailab-hanyang/Radar4Motion)](https://github.com/ailab-hanyang/Radar4Motion) – The open-source implementation this work is based on. It contains the ego-motion, preprocessing and registration code (`odometry.cpp`, `preprocessing.cpp`) discussed above, plus a View-of-Delft example setup. Read it alongside this article to see where the planar changes would go (registration update, pose prediction, pose projection).
@@ -234,11 +238,11 @@ A 4D radar point is a CFAR detection with range, azimuth, elevation, Doppler and
 - [REP-105: Coordinate Frames for Mobile Platforms](https://reps.openrobotics.org/rep-0105/) – The ROS convention for `map`, `odom` and `base_link`, and for which node owns which transform. Read it before integrating any odometry into an existing TF tree, to avoid duplicate publishers and wrong parent frames.
 
 ## References
-- S. Kim, J. Seok, J. Lee, and K. Jo, "Radar4Motion: IMU-Free 4D Radar Odometry With Robust Dynamic Filtering and RCS-Weighted Matching," *IEEE Transactions on Intelligent Vehicles*, 2024. doi:10.1109/TIV.2024.3477445
 - AI LAB, Hanyang University, Radar4Motion source repository, https://github.com/ailab-hanyang/Radar4Motion
-- I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss, "KISS-ICP: In Defense of Point-to-Point ICP – Simple, Accurate, and Robust Registration If Done the Right Way," *IEEE Robotics and Automation Letters*, vol. 8, no. 2, 2023. doi:10.1109/LRA.2023.3236571
-- D. Kellner, M. Barjenbruch, J. Klappstein, J. Dickmann, and K. Dietmayer, "Instantaneous ego-motion estimation using Doppler radar," *IEEE ITSC*, 2013, pp. 869–874. doi:10.1109/ITSC.2013.6728341
-- Z. Han et al., "4D Millimeter-Wave Radar in Autonomous Driving: A Survey," arXiv:2306.04242.
-- J. Zhang et al., "4DRadarSLAM: A 4D Imaging Radar SLAM System for Large-scale Environments based on Pose Graph Optimization," *IEEE ICRA*, 2023. doi:10.1109/ICRA48891.2023.10160670
-- W. Meeussen, "REP-105: Coordinate Frames for Mobile Platforms," ROS Enhancement Proposals.
 - M. Grupp, "evo: Python package for the evaluation of odometry and SLAM," https://github.com/MichaelGrupp/evo
+- Z. Han et al., "4D Millimeter-Wave Radar in Autonomous Driving: A Survey," arXiv:2306.04242.
+- D. Kellner, M. Barjenbruch, J. Klappstein, J. Dickmann, and K. Dietmayer, "Instantaneous ego-motion estimation using Doppler radar," *IEEE ITSC*, 2013, pp. 869–874. doi:10.1109/ITSC.2013.6728341
+- S. Kim, J. Seok, J. Lee, and K. Jo, "Radar4Motion: IMU-Free 4D Radar Odometry With Robust Dynamic Filtering and RCS-Weighted Matching," *IEEE Transactions on Intelligent Vehicles*, 2024. doi:10.1109/TIV.2024.3477445
+- W. Meeussen, "REP-105: Coordinate Frames for Mobile Platforms," ROS Enhancement Proposals.
+- I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss, "KISS-ICP: In Defense of Point-to-Point ICP – Simple, Accurate, and Robust Registration If Done the Right Way," *IEEE Robotics and Automation Letters*, vol. 8, no. 2, 2023. doi:10.1109/LRA.2023.3236571
+- J. Zhang et al., "4DRadarSLAM: A 4D Imaging Radar SLAM System for Large-scale Environments based on Pose Graph Optimization," *IEEE ICRA*, 2023. doi:10.1109/ICRA48891.2023.10160670
