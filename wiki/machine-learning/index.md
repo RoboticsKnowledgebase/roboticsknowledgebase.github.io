@@ -89,6 +89,9 @@ This section demonstrates how machine learning enhances robotic systems by enabl
 - **[Optical Flow: Classical to Deep Learning Implementation](/wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/)**
   Comparative guide from traditional optical-flow methods to modern deep-learning implementations.
 
+- **[Evaluating Learned Robot Policies and Agents: A Practitioner's Guide](/wiki/machine-learning/evaluating-learned-robot-policies-and-agents/)**
+  Practical guide to testing reinforcement learning, imitation-learned and VLA policies and LLM robot agents well enough to sign off a requirement. Covers the trial protocol, metrics beyond binary success, trial counts and Wilson intervals, paired comparisons, when simulation or a world model can stand in for the robot, and a dated benchmark snapshot.
+
 ## Resources
 
 - [GIMP Installation Guide](https://www.gimp.org/)
