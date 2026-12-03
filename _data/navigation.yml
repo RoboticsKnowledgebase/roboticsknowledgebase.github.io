@@ -246,6 +246,8 @@ wiki:
         url: /wiki/machine-learning/deep-learning-techniques-for-3d-datasets/
       - title: Optical Flow - Classical to Deep Learning Implementation
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
+      - title: "Evaluating Learned Robot Policies and Agents: A Practitioner's Guide"
+        url: /wiki/machine-learning/evaluating-learned-robot-policies-and-agents/
   - title: State Estimation
     url: /wiki/state-estimation/
     children:
