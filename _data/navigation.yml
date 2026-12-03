@@ -345,6 +345,8 @@ wiki:
         url: /wiki/interfacing/controller-area-network-can/
       - title: Interfacing Streamlit, ROS2, and HTML/CSS/JS for visualization
         url: /wiki/interfacing/interfacing-streamlit-ros2-and-html-css-js-for-visualization/
+      - title: Interfacing RobotEQ Motor Controller with ROS
+        url: /wiki/common-platforms/interfacing-with-nvidia-orin/
 
   - title: Computing
     url: /wiki/computing/
