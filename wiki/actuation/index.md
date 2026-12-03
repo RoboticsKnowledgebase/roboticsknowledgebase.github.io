@@ -48,6 +48,9 @@ The "Controls & Actuation" section provides a detailed guide to implementing and
 - **[Vedder Open-Source Electronic Speed Controller](/wiki/actuation/vedder-electronic-speed-controller/)**
   Highlights features and advantages of the Vedder ESC, an open-source electronic speed controller for brushless DC motors.
 
+- **[Visual Servoing for Perpendicular Contact with a Multi-DOF Robotic Arm](/wiki/actuation/visual-servoing-perpendicular-contact/)**
+  Tutorial on making a low-cost arm press a tool flat against a wall it sees with an RGB-D camera: contact-pose IK, joint calibration by touching a tag board, fusing AprilTags with depth, wall-safe approach planning, and a contact state machine.
+
 ## Resources
 
 - [Drive-by-wire System Overview](https://carbiketech.com/drive-by-wire-technology-working/)
@@ -60,3 +63,4 @@ The "Controls & Actuation" section provides a detailed guide to implementing and
 - [Pure-Pursuit Algorithm Reference](https://www.ri.cmu.edu/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf)
 - [ULN 2003A Documentation](https://www.ti.com/lit/ds/symlink/uln2003a.pdf)
 - [Vedder ESC Project](http://vedder.se/2015/01/vesc-open-source-esc/)
+- [ViSP: Visual Servoing Platform](https://visp.inria.fr/)
