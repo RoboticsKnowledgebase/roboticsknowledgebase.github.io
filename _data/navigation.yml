@@ -246,6 +246,8 @@ wiki:
         url: /wiki/machine-learning/deep-learning-techniques-for-3d-datasets/
       - title: Optical Flow - Classical to Deep Learning Implementation
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
+      - title: NVIDIA Cosmos World Models for Perception Data Augmentation
+        url: /wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/
   - title: State Estimation
     url: /wiki/state-estimation/
     children:
