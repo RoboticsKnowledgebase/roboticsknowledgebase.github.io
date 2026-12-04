@@ -1,5 +1,5 @@
 ---
-date: 2026-11-24
+date: 2026-12-03
 title: Evaluating Multi-Robot Path Planning with SMART
 ---
 Multi-Agent Path Finding (MAPF) produces collision-free routes for multiple robots, but a valid grid plan is not automatically a safe or efficient execution plan. Real robots accelerate, decelerate, turn, drift, and experience delays. SMART (Scalable Multi-Agent Realistic Testbed) helps expose this gap by executing MAPF plans in a physics-based multi-robot simulation, coordinating them with an Action Dependency Graph, and reporting execution statistics. This tutorial explains the assumptions behind SMART, builds and runs the public implementation, connects a planner through SMART's text-file interface, and develops a repeatable method for comparing plans under realistic execution conditions.
@@ -135,7 +135,7 @@ Agent 1:(1,3,0)->(1,2,1)->(1,1,2)->(2,1,3)->(3,1,4)->
 
 Consecutive waypoints must be axis-adjacent moves or waits. Diagonal jumps are not accepted by the current parser. There must be one path line for each simulated agent, and waypoints must stay within the map and avoid obstacles.
 
-Coordinate order is a frequent source of incorrect experiments. Use `--flip_coord=0` when tuples are `(x,y,t)`. Use `--flip_coord=1` when the planner emits `(y,x,t)` row-column tuples. Visualize a small asymmetric test case before launching a large batch; symmetric maps can hide a coordinate swap.
+Coordinate order is a frequent source of incorrect experiments. Use `--flip_coord=0` when tuples are `(x,y,t)`. Use `--flip_coord=1` when the planner emits `(y,x,t)` row-column tuples. If omitted, `--flip_coord` defaults to `1` (a truthy default in `run_sim.py`), so SMART expects `(y,x,t)`. Set this option explicitly for reproducible runs. Visualize a small asymmetric test case before launching a large batch; symmetric maps can hide a coordinate swap.
 
 ## Running a first experiment
 
@@ -149,6 +149,8 @@ python run_sim.py \
   --path_filename=example_paths_xy.txt \
   --flip_coord=0
 ```
+
+For visual runs, leave `--headless` out entirely. The current script parses it with Python's `bool`, so even `--headless=False` evaluates to true because `"False"` is a nonempty string; rendering is therefore disabled. Use `--headless=True` for headless runs, as shown below.
 
 Before interpreting metrics, watch the visual run and check five things:
 
@@ -203,15 +205,27 @@ Keep planning time separate from execution time. SMART evaluates how an already 
 
 ## Reading the results
 
-The current server writes a CSV row and prints a JSON summary. Important fields include:
+The current server writes a CSV row and prints a JSON summary to standard output. The two outputs expose different fields.
+
+### CSV fields
+
+The statistics CSV includes these fields, which also appear in the JSON summary:
 
 - **`original plan cost`:** a property of the discrete input plan;
 - **`steps finish sim` and `time finish sim`:** completion measures for simulated execution;
-- **`simulated makespan seconds`:** elapsed simulated time until the last agent finishes;
-- **`simulated sum of cost seconds`:** aggregate executed travel time;
 - **`#Move`, `#Rotate`, and `#Consecutive Move`:** action counts that help characterize the plan geometry;
 - **`#type-1 edges`, `#type-2 edges`, and `#Nodes`:** properties of the execution dependency graph; and
 - **`number of agent` and `instance name`:** identifiers needed when combining runs.
+
+### JSON-only fields
+
+The JSON summary additionally includes these values in seconds; they are not columns in the statistics CSV:
+
+- **`simulated makespan seconds`:** elapsed simulated time until the last agent finishes;
+- **`simulated sum of cost seconds`:** sum of individual agent completion times in simulated seconds; and
+- **`simulated average sum of cost seconds`:** average individual agent completion time in simulated seconds.
+
+Capture the server's standard output as well as the CSV when collecting these seconds-based metrics for batch analysis.
 
 Field names may evolve, so archive the SMART commit hash and the raw CSV/JSON output instead of copying only selected values into a spreadsheet.
 
@@ -295,7 +309,7 @@ SMART evaluates the physical execution implications of MAPF plans rather than so
 ## See Also
 
 - [Building a Light-Weight Custom Simulator](/wiki/simulation/building-a-light-weight-custom-simulator/)
-- [Design Considerations for ROS Architectures](/wiki/simulation/design-considerations-for-ros-architectures/)
+- [Planning](/wiki/planning/)
 - [Multi Robot Planning Design](/wiki/planning/multi-robot-planning/)
 
 ## Further Reading
