@@ -47,6 +47,8 @@ wiki:
     children:
       - title: Asctec Pelican UAV Setup Guide
         url: /wiki/common-platforms/asctec-uav-setup-guide/
+      - title: Clearpath Warthog
+        url: /wiki/common-platforms/clearpath-warthog/
       - title: DJI Breakdown for Technical Projects
         url: /wiki/common-platforms/dji-drone-breakdown-for-technical-projects/
       - title: DJI SDK
