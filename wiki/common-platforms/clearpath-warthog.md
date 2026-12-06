@@ -284,5 +284,5 @@ The Warthog itself is reliable. Most of the bring-up time goes into the interfac
 ## References
 - Clearpath Robotics, "clearpath_common: Common packages for Clearpath robots (twist_mux and W200 control configuration)," GitHub. [Online]. Available: <https://github.com/clearpathrobotics/clearpath_common> (accessed Dec. 6, 2026).
 - Clearpath Robotics, "clearpath_config: Robot configuration (robot.yaml) samples and defaults," GitHub. [Online]. Available: <https://github.com/clearpathrobotics/clearpath_config> (accessed Dec. 6, 2026).
-- Clearpath Robotics, "Warthog tutorials," Clearpath Robotics Documentation. [Online]. Available: <https://docs.clearpathrobotics.com/docs/robots/outdoor_robots/warthog/tutorials_warthog> (accessed Dec. 6, 2026).
-- Clearpath Robotics, "Warthog user manual," Clearpath Robotics Documentation. [Online]. Available: <https://docs.clearpathrobotics.com/docs/robots/outdoor_robots/warthog/user_manual_warthog/> (accessed Dec. 6, 2026).
+- Clearpath Robotics, "Warthog tutorials," Clearpath Robotics Documentation. [Online]. Available: <https://docs.clearpathrobotics.com/docs_robots/legacy/ros1_robots/outdoor_robots/warthog/tutorials_warthog/> (accessed Dec. 6, 2026).
+- Clearpath Robotics, "Warthog user manual," Clearpath Robotics Documentation. [Online]. Available: <https://docs.clearpathrobotics.com/docs_robots/legacy/ros1_robots/outdoor_robots/warthog/user_manual_warthog/> (accessed Dec. 6, 2026).
