@@ -244,6 +244,8 @@ wiki:
         url: /wiki/machine-learning/neural-network-optimization-using-model-pruning/
       - title: Deep learning techniques for 3D datasets
         url: /wiki/machine-learning/deep-learning-techniques-for-3d-datasets/
+      - title: Choosing a 3D Representation for Robot Perception
+        url: /wiki/machine-learning/3d-representations-for-robot-perception/
       - title: Optical Flow - Classical to Deep Learning Implementation
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
   - title: State Estimation
