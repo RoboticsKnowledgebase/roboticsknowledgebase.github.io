@@ -2,184 +2,183 @@
 date: 2026-12-06
 title: "Clearpath Warthog: Setup, Integration, and Troubleshooting"
 ---
-The Clearpath Robotics Warthog (platform code W200) is a large, rugged, skid-steer unmanned ground vehicle used for outdoor field robotics such as agriculture, forestry, and inspection. This tutorial walks you from a freshly delivered Warthog to a robot that drives under your own autonomy stack. It covers power-on and battery management, connecting an external computer, network and DDS configuration, the Clearpath ROS 2 software, teleoperation, mounting payloads, and a troubleshooting section built from real field issues. The notes come from the MRSD 2026 Canopy project (Team J), a tree-planting robot built on a Warthog with an NVIDIA Jetson, a Velodyne VLP-16, RTK GNSS, and an xArm 7.
+The Clearpath Robotics Warthog (W200) is a large, rugged, skid-steer UGV for outdoor field robotics. This guide takes a freshly delivered Warthog to a robot that drives under your own autonomy stack. It is based on the MRSD 2026 Canopy project (Team J), a tree-planting Warthog with an NVIDIA Jetson, a Velodyne VLP-16, RTK GNSS, and an xArm 7.
+
+## Contents
+1. [Platform Overview](#platform-overview)
+2. [Powering On and Off](#powering-on-and-off)
+3. [Battery Management](#battery-management)
+4. [Connecting to the Onboard Computer](#connecting-to-the-onboard-computer)
+5. [ROS 2 Software](#ros-2-software)
+6. [Teleoperation](#teleoperation)
+7. [Mounting Sensors and Payloads](#mounting-sensors-and-payloads)
+8. [Troubleshooting](#troubleshooting)
+9. [Summary](#summary)
 
 ## Platform Overview
-Before you start, it helps to know what you are working with. The Warthog is heavy and fast, so treat it with the same respect as a small vehicle.
-
 | Property | Value |
 |---|---|
 | Dimensions (L x W x H) | 1.52 x 1.38 x 0.83 m |
-| Base weight | 280 kg |
-| Maximum payload | 272 kg |
+| Base weight / max payload | 280 kg / 272 kg |
 | Ground clearance | 254 mm |
 | Maximum speed | 18 km/h (5 m/s) |
-| Drive | 4x4 skid steer with passive articulated suspension |
+| Drive | 4x4 skid steer, passive articulated suspension |
 | Battery | 48 V AGM lead-acid (105 Ah), or optional LiFePO4 (up to 118 Ah at 51.2 V) |
-| Nominal runtime | About 2.5 h (lead-acid), about 6 h (LiFePO4) |
-| Charge time | About 4 h |
+| Runtime | About 2.5 h (lead-acid), about 6 h (LiFePO4); about 4 h to charge |
 | User power | 12 V, 24 V, 48 V rails (10 A fuse each) plus raw VBAT (48 to 62 V) |
 | Computer I/O | Ethernet, USB 3.0, RS232 on the User Breakout Panel |
 
-The left and right drive units each carry two wheels driven by one motor, so the robot is modeled as a differential drive with a wheel separation of about 1.5 m and a wheel radius of 0.3 m. Skid steering means point turns scrub the tires and draw high current, especially on grass and soft soil.
+Each side has one motor driving two wheels, so the robot is modeled as a differential drive (wheel separation about 1.5 m, wheel radius 0.3 m). Point turns scrub the tires and draw high current, especially on grass and soft soil.
 
-> The Warthog's default velocity limits in the Clearpath ROS 2 configuration are 5 m/s linear and 4 rad/s angular. Your own planner must enforce much lower limits during development. A bug that sends `linear.x: 5.0` will move 280 kg at highway-shoulder speeds.
+> Default Clearpath velocity limits are 5 m/s and 4 rad/s. Enforce much lower limits in your own planner during development. A bug that sends `linear.x: 5.0` moves 280 kg at highway-shoulder speed.
 
-### Software generations
-Older Warthogs shipped with Ubuntu 20.04 and ROS Noetic (packages `warthog_*`, topics such as `/warthog_velocity_controller/cmd_vel`). Newer or upgraded robots run Ubuntu 22.04 with ROS 2 Humble and the unified Clearpath packages (`clearpath_common`, `clearpath_robot`, `clearpath_config`). In ROS 2, all platform topics live under a namespace taken from the serial number, for example `/w200_0120/`. This entry assumes ROS 2 Humble. If your robot still runs Noetic, see the [ROS 1 - ROS 2 bridge](/wiki/interfacing/ros1-ros2-bridge/) entry or reflash the robot following Clearpath's ROS 2 installation guide.
+**Software generations.** Older Warthogs run Ubuntu 20.04 / ROS Noetic (`warthog_*` packages). Newer or upgraded ones run Ubuntu 22.04 / ROS 2 Humble with the unified Clearpath packages (`clearpath_common`, `clearpath_robot`, `clearpath_config`), and all topics live under a serial-number namespace such as `/w200_0120/`. This guide assumes ROS 2 Humble. For Noetic, see the [ROS 1 - ROS 2 bridge](/wiki/interfacing/ros1-ros2-bridge/) entry or reflash following Clearpath's ROS 2 guide.
 
 ## Powering On and Off
-1. Make sure all four corner stop buttons are released (twist them until they pop out).
-2. Turn on the wireless stop remote by holding its power button for at least one second. Keep the remote on your person, never on or inside the robot.
-3. Twist the red main power button on the back of the robot. The body lights flash red while the computer and MCU boot.
-4. Press **GO** on the wireless stop remote. You should hear a relay click. Normal state is solid white front lights and solid red rear lights, which means ROS is running and talking to the MCU.
+1. Release all four corner stop buttons (twist until they pop out). Leave any external computer's Ethernet unplugged until step 3 finishes (see [Troubleshooting](#robot-stays-solid-red-and-never-reaches-flashing-red)).
+2. Turn on the wireless stop remote (hold power for 1 s). Keep it on your person, never on the robot.
+3. Twist the red main power button on the back. Lights flash red while the computer and MCU boot.
+4. Release the stop with the remote (see [below](#releasing-the-stop-with-the-wireless-remote)). You should hear a relay click.
 
-Body light meanings are the fastest status check in the field:
+**Body lights:**
 
 | Front | Rear | Meaning |
 |---|---|---|
-| Solid red | Solid red | No link between computer and MCU (normal for a short time at boot) |
+| Solid red | Solid red | No computer-MCU link (normal briefly at boot) |
 | Flashing red | Flashing red | A stop is engaged |
-| Flashing orange | Flashing orange | Motor drivers initializing after a stop is cleared |
-| Pulsing orange | Pulsing orange | Battery low, charge now |
+| Flashing orange | Flashing orange | Motor drivers initializing after a stop clears |
+| Pulsing orange | Pulsing orange | Battery low |
 | Solid white | Solid red | Ready to drive |
 
-To power down, stop all software that commands motion, engage a stop button, then turn off the main power. For short moves (onto a trailer, for example) keep the robot stopped. For longer transport, power it off. If you must push the robot, put the four drivetrain neutral levers in the neutral groove and never push faster than 0.5 m/s.
+**Power down:** stop all motion software, engage a stop, then turn off main power. Power off for long transport. To push the robot, put the four drivetrain levers in neutral and stay under 0.5 m/s.
 
-> The robot also stops if the wireless remote loses its link. In a large field, a remote at the edge of its range causes intermittent stops that look like software bugs. Check the lights before you debug code.
+> The robot also stops if the remote loses its link. At the edge of its range this causes intermittent stops that look like software bugs. Check the lights before you debug code.
+
+### Releasing the stop with the wireless remote
+1. Make sure the red stop button on the remote is released (twist and pull it out).
+2. Make sure the remote's battery is charged.
+3. Press the green button, then the **Release** button, then press and hold the green button until the light flashes.
 
 ## Battery Management
-### Monitoring
-In ROS 2 the battery state is published as `sensor_msgs/msg/BatteryState` on `/<namespace>/platform/bms/state`:
+Battery state is published as `sensor_msgs/msg/BatteryState`:
 
 ```bash
 ros2 topic echo /w200_0120/platform/bms/state --once
 ```
 
-The `percentage` field may be in the range 0 to 1 rather than 0 to 100, depending on the driver version. Normalize it before you show it in a UI or use it in a threshold. Putting a battery gauge on your operator dashboard (Foxglove, RViz, or a web UI) is worth the five minutes it takes. It removes the "is it a bug or is it the battery" question during field tests.
+`percentage` may be 0 to 1 or 0 to 100 depending on driver version, so normalize it. Put a battery gauge on your operator dashboard; it ends the "bug or battery?" question in the field.
 
-### Runtime in practice
-Clearpath's nominal runtimes assume moderate driving. Real runtime depends heavily on:
-- **Terrain.** Grass, mud, and slopes increase current draw. Skid-steer point turns on grass are the single most expensive maneuver.
-- **Payload power.** Everything you power from the breakout panel (computer, lidar, arm, actuators) draws from the same pack.
-- **Duty cycle.** A robot that stops often (for example, to plant or take measurements) uses much less drive power than one that drives continuously.
+Real runtime depends on terrain (grass, mud, slopes, and point turns are expensive), payload power (everything on the breakout panel shares the pack), and duty cycle. Log battery percentage and drive time for each test run to build your own percent-per-hour figure.
 
-Because of these factors, measure runtime on your own robot rather than relying on the nominal figures. During field tests, log the battery percentage at the start and end of every test run and record the drive time. After a few sessions you will have a realistic percent-per-hour figure for your own payload and terrain, which is far more useful than the nominal value.
-
-Practical rules:
-- Check the battery before leaving for the field and plan to be back on the charger well before the "battery low" lights. Lead-acid batteries in particular lose capacity if they are routinely deeply discharged.
-- Power your compute separately when possible. The Canopy team powers the Jetson from a separate Anker portable power station during bench work, which allows code development without draining the Warthog's pack.
-- Use only the Clearpath-supplied charger, do not move the robot while charging, and do not open electrical bays without first using the main disconnect.
+- Get back on the charger well before the low-battery lights. Lead-acid packs lose capacity when deeply discharged.
+- Power compute separately for bench work when possible (Canopy used an Anker portable power station for the Jetson).
+- Use only the Clearpath charger, don't move the robot while charging, and use the main disconnect before opening electrical bays.
 
 ## Connecting to the Onboard Computer
-The Warthog's onboard computer bridges its Ethernet ports into a single interface, `br0`, with the static address `192.168.131.1/24`. Clearpath reserves the `192.168.131.x` subnet for the robot and its sensors (for example, default lidar addresses are in the `.20` to `.25` range and GPS at `.30`). Pick a high address such as `.100` for your own computer to avoid conflicts.
-
-On your laptop or payload computer:
+The robot computer bridges its Ethernet ports into `br0` at `192.168.131.1/24`. Clearpath reserves this subnet for the robot and sensors (lidars at `.20` to `.25`, GPS at `.30`), so use a high address such as `.100` for your machine.
 
 ```bash
-# Give the interface connected to the Warthog a static address
 sudo ip addr add 192.168.131.100/24 dev <your-interface>
 sudo ip link set <your-interface> up
 ping -c 2 192.168.131.1
 ssh administrator@192.168.131.1    # default password: clearpath
 ```
 
-The robot configuration lives in `/etc/clearpath/robot.yaml`. It defines the serial number, ROS namespace, `ROS_DOMAIN_ID` (default `0`), RMW implementation (default `rmw_fastrtps_cpp`), controller type, attachments, and any sensors Clearpath should launch for you. After you edit it, restart the services:
+Robot configuration lives in `/etc/clearpath/robot.yaml` (serial, namespace, `ROS_DOMAIN_ID` default `0`, RMW default `rmw_fastrtps_cpp`, controller, attachments, sensors). After editing:
 
 ```bash
 sudo systemctl restart clearpath-robot.service
-journalctl -u clearpath-platform.service -f   # watch the platform come up
+journalctl -u clearpath-platform.service -f
 ```
 
-To use Wi-Fi on the robot computer, add a netplan file for the wireless interface (do not edit the bridge file that sets `192.168.131.1`) and run `sudo netplan apply`.
+For Wi-Fi on the robot, add a separate netplan file (don't edit the bridge file) and run `sudo netplan apply`.
 
-### Payload computers with several network interfaces
-Most teams mount their own computer (Jetson, NUC, or laptop) on the Warthog. That computer typically has several networks at once: Wi-Fi or a phone hotspot for SSH, a link to the Warthog, and one or more sensor networks. The Canopy Jetson used a USB Ethernet adapter for the Warthog and the built-in port for the GNSS receiver (`192.168.0.x`), xArm, and Velodyne (`192.168.1.x`):
+### Payload computers with several interfaces
+A payload computer usually has Wi-Fi, a robot link, and sensor networks at once. Canopy's Jetson used a USB Ethernet adapter for the Warthog and the built-in port for GNSS (`192.168.0.x`), xArm, and Velodyne (`192.168.1.x`):
 
 ```bash
-# Warthog link on the USB Ethernet adapter
+# Warthog link
 sudo ip link set enx0050b6e57539 up
 sudo ip addr replace 192.168.131.100/24 dev enx0050b6e57539
-# Do NOT let the Warthog become the default route; keep internet on Wi-Fi
-sudo ip route del default via 192.168.131.1
+sudo ip route del default via 192.168.131.1   # keep internet on Wi-Fi
 
-# Sensor networks on the built-in port
+# Sensor networks
 sudo ip addr add 192.168.0.10/24 dev enP8p1s0    # GNSS
 sudo ip addr add 192.168.1.100/24 dev enP8p1s0   # xArm, Velodyne
 sudo ip link set enP8p1s0 up
 ```
 
-Make these permanent with netplan or NetworkManager once they work, or put them in a pre-test script. Putting the Warthog and a sensor on the same physical port with two subnets works, but a dedicated adapter for the robot link makes DDS configuration much simpler (see Troubleshooting).
+Make these permanent with netplan/NetworkManager or a pre-test script. A dedicated adapter for the robot link makes DDS configuration much simpler (see [Troubleshooting](#troubleshooting)).
 
-## ROS 2 Software and the Clearpath API
-The robot computer runs the Clearpath services at boot, so you normally do not build anything on it. Key topics, all under `/<namespace>/`:
+## ROS 2 Software
+Clearpath services start at boot, so you normally build nothing on the robot. Key topics under `/<namespace>/`:
 
 | Topic | Type | Purpose |
 |---|---|---|
-| `cmd_vel` | `geometry_msgs/Twist` | Velocity command input for external software (lowest priority) |
-| `joy_teleop/cmd_vel` | `geometry_msgs/Twist` | Commands from the gamepad |
-| `rc_teleop/cmd_vel` | `geometry_msgs/Twist` | Commands from the Futaba RC transmitter |
-| `platform/cmd_vel_unstamped` | `geometry_msgs/Twist` | Output of `twist_mux` into the velocity controller (do not publish here) |
+| `cmd_vel` | `geometry_msgs/Twist` | Input for your software (lowest priority) |
+| `joy_teleop/cmd_vel` | `geometry_msgs/Twist` | Gamepad |
+| `rc_teleop/cmd_vel` | `geometry_msgs/Twist` | Futaba RC transmitter |
+| `platform/cmd_vel_unstamped` | `geometry_msgs/Twist` | `twist_mux` output (do not publish here) |
 | `platform/odom` | `nav_msgs/Odometry` | Wheel odometry |
 | `sensors/imu_0/data` | `sensor_msgs/Imu` | Internal IMU |
 | `platform/emergency_stop` | `std_msgs/Bool` | Stop state |
 | `platform/bms/state` | `sensor_msgs/BatteryState` | Battery |
-| `tf`, `tf_static` | `tf2_msgs/TFMessage` | The robot's transform tree (namespaced) |
-| `diagnostics` | `diagnostic_msgs/DiagnosticArray` | Hardware health, voltages, temperatures |
+| `tf`, `tf_static` | `tf2_msgs/TFMessage` | Transform tree (namespaced) |
+| `diagnostics` | `diagnostic_msgs/DiagnosticArray` | Hardware health |
 
-Two details catch almost every new team:
-
-1. **TF is namespaced.** The robot publishes `/w200_0120/tf` and `/w200_0120/tf_static`, not `/tf`. Nodes that use the default `/tf` will see an empty tree. Either remap your nodes, or relay the namespaced topics onto `/tf` (use `TRANSIENT_LOCAL` durability for the static topic so late-joining nodes still receive it).
-2. **Commands go to `/<namespace>/cmd_vel`.** Remap your planner's output, for example `remappings=[("/cmd_vel", "/w200_0120/cmd_vel")]` in your launch file.
+Two things catch almost every team:
+1. **TF is namespaced** (`/w200_0120/tf`, not `/tf`). Remap your nodes or relay it to `/tf` (use `TRANSIENT_LOCAL` for the static topic).
+2. **Commands go to `/<namespace>/cmd_vel`**, e.g. `remappings=[("/cmd_vel", "/w200_0120/cmd_vel")]`.
 
 ### Velocity multiplexing
-On the robot, `twist_mux` chooses which command source drives the wheels. The default Clearpath configuration is:
+`twist_mux` picks the command source. Higher priority wins while that source is within its timeout:
 
 | Source | Topic | Priority | Timeout |
 |---|---|---|---|
 | RC transmitter | `rc_teleop/cmd_vel` | 12 | 0.5 s |
 | Gamepad | `joy_teleop/cmd_vel` | 10 | 0.5 s |
-| RViz interactive markers | `twist_marker_server/cmd_vel` | 8 | 0.5 s |
+| RViz markers | `twist_marker_server/cmd_vel` | 8 | 0.5 s |
 | Your software | `cmd_vel` | 1 | 0.5 s |
 | E-stop lock | `platform/emergency_stop` | 255 | (lock) |
 
-Higher priority wins whenever that source has published within its timeout. Your autonomy stack has the lowest priority by design. The velocity controller also has its own `cmd_vel_timeout` of 0.25 s. Publish commands continuously at 10 Hz or more, including zero commands when you want the robot to stop, or the robot will stutter as the timeouts expire.
+The velocity controller also has a 0.25 s `cmd_vel_timeout`. Publish at 10 Hz or more, including zeros when stopping, or the robot will stutter.
 
 ## Teleoperation
-Drive the robot by hand before running any autonomy. This confirms that the stops, drivetrain, and lights all work.
+Drive by hand before any autonomy to confirm stops, drivetrain, and lights work.
 
-- **Futaba RC transmitter (if fitted).** Turn the transmitter on, set the speed knob fully to the left, and hold the spring-loaded enable switch. The left stick drives forward and back; the right stick turns. Releasing the enable switch stops the robot.
-- **Gamepad (PS4 or Logitech).** Set `platform.controller` in `robot.yaml`. For a PS4 controller the default mapping is: hold **L1** to enable, left stick for driving, and hold **R1** for turbo. The normal scale is 0.5 m/s, and turbo is 1.0 m/s.
-- **Command line.** With all stops released:
+- **Futaba RC:** speed knob (top left) fully left, enable and hold the deadman switch (top right). Left stick drives, right stick turns.
+- **Gamepad:** set `platform.controller` in `robot.yaml`. On PS4, hold **L1** to enable (0.5 m/s), add **R1** for turbo (1.0 m/s).
+- **Command line:**
 
 ```bash
 ros2 topic pub -r 10 /w200_0120/cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.3}, angular: {z: 0.0}}"
 ```
 
-Stop the command with Ctrl-C. The robot stops within the timeout once messages stop arriving.
-
-Start every new session at low speed in an open area, with one person holding the wireless e-stop and keeping clear line of sight. Clearpath recommends staying 10 m away from the robot when possible. Never stand downhill of it.
+Start each session slowly in an open area, with one person holding the e-stop in line of sight. Stay about 10 m away when possible and never stand downhill.
 
 ## Mounting Sensors and Payloads
-The Warthog has a large flat top on the central chassis, and that is where most payload belongs:
-- **Use the central chassis for heavy items.** The drive units (rockers) articulate relative to the chassis. Each drive unit can carry at most 23 kg of extra load, and anything mounted there moves relative to the sensors on the chassis.
-- **Keep the rear stop buttons accessible.** Do not mount anything that overhangs the rear and covers them.
-- **Mount lidars and cameras rigidly.** A tall mast amplifies vibration and small mount flex. On Canopy, the Velodyne sits about 1.37 m above the ground and is tilted about 24 degrees down to see the ground in front of the robot. Its roll changed by about 2 degrees between test days because the mount was not rigid. At 3 m range, 1 degree of pitch error moves the ground by about 5 cm, so flat grass started to show up as obstacles. Brace tall mounts, add match marks so you can see if they moved, and recheck the extrinsics at the start of each field day.
-- **Place GNSS antennas high and away from metal.** Canopy's antenna is about 1.06 m above `base_link`, offset 0.25 m forward and 0.42 m to the left. If you estimate heading from the GNSS track, remember that an antenna far from the rotation center swings sideways during turns. Model that lever arm.
-- **Power.** Use the 12 V, 24 V, or 48 V rails on the breakout panel and connect payloads with the system off. An unlit rail LED usually means a blown 10 A fuse. Arms and actuators with high inrush current may need their own DC-DC converter and fuse.
-- **Describe the payload in the URDF.** Add your mounts and sensors to `robot.yaml` (or a URDF extras file) so the transforms come from one source. A hand-written static transform publisher in a launch file and a different value in a calibration file will drift apart over a semester. Keep them in sync or generate one from the other.
-- **Fording.** If you plan to drive through water, mount payload to the central chassis and keep bilge outlets clear.
+- **Heavy items go on the central chassis.** Each drive unit takes at most 23 kg extra, and anything there moves relative to the chassis sensors.
+- **Keep the rear stop buttons accessible.**
+- **Mount lidars and cameras rigidly.** Canopy's Velodyne (1.37 m high, tilted 24 degrees down) drifted about 2 degrees in roll between test days. At 3 m, 1 degree of pitch error shifts the ground about 5 cm, so flat grass showed up as obstacles. Brace tall mounts, add match marks, and recheck extrinsics each field day.
+- **Place GNSS antennas high and away from metal.** If you estimate heading from the GNSS track, model the antenna lever arm (Canopy's sits 0.25 m forward, 0.42 m left of `base_link`).
+- **Power** payloads from the 12/24/48 V rails with the system off. An unlit rail LED usually means a blown 10 A fuse. High-inrush arms may need their own DC-DC converter and fuse.
+- **Keep one source of truth for transforms.** Describe mounts in `robot.yaml` or a URDF extras file instead of separate static publishers and calibration files that drift apart.
+- **Fording:** keep payload on the central chassis and bilge outlets clear.
 
 ## Troubleshooting
-These are the issues that cost the Canopy team the most time, with their causes and fixes.
 
-### Topics are visible but no messages arrive
-**Symptom:** On the payload computer, `ros2 topic list` shows the Warthog topics, but `ros2 topic echo` of `/tf`, odometry, or the IMU prints nothing.
+### Robot stays solid red and never reaches flashing red
+**Symptom:** After power-on, the body lights stay solid red instead of switching to flashing red (stop engaged). The robot never reaches the state where you can press **GO** and teleop.
 
-**Cause:** With default settings, Fast DDS advertises and listens on every network interface (Wi-Fi, sensor networks, Docker bridges). Discovery data makes it across, but the robot replies to addresses it cannot reach, so the data never arrives.
+**Cause:** An external computer plugged into the robot's Ethernet appears to interfere with the computer-MCU link during boot. Solid red means that link is down.
 
-**Fix:** Give Fast DDS an XML profile that restricts UDP to loopback and the robot link, and add the robot as a unicast initial peer:
+**Fix:** Unplug the external Ethernet cable. The robot then enters flashing red as expected, and you can continue with the normal power-on steps. Once it has started up, plug the cable back in; this does not affect normal operation. The problem only occurs during startup, so connect your payload computer after the robot reaches flashing red.
+
+### Topics visible but no messages arrive
+**Cause:** Fast DDS advertises on every interface (Wi-Fi, sensor nets, Docker), so the robot replies to addresses it can't reach.
+
+**Fix:** Restrict UDP to loopback and the robot link, and add the robot as a unicast peer:
 
 ```xml
 <transport_descriptor>
@@ -196,14 +195,12 @@ These are the issues that cost the Canopy team the most time, with their causes 
 </initialPeersList>
 ```
 
-Load it with `export FASTRTPS_DEFAULT_PROFILES_FILE=/path/to/profile.xml` in every terminal (put it in `~/.bashrc`), then run `ros2 daemon stop` so the CLI daemon picks up the new settings. A stale daemon is a common reason why the profile "does not work".
+Set `export FASTRTPS_DEFAULT_PROFILES_FILE=/path/to/profile.xml` in `~/.bashrc`, then run `ros2 daemon stop`. A stale daemon is the usual reason the profile "does not work".
 
-### The robot computer slows down when your stack is running
-**Symptom:** The Warthog's commands or TF lag, and its CPU is high whenever the payload stack is up, even when idle.
+### Robot computer slows down when your stack runs
+**Cause:** Every process on your computer is a DDS participant the robot must track, and the traffic grows faster than the node count. In a Canopy test, 30 idle nodes caused about 60,000 packets/s and 68% robot CPU (vs. 8% alone).
 
-**Cause:** Every ROS 2 process on your computer is a separate DDS participant that the robot must discover and keep up with, and this traffic grows faster than the number of processes. In a Canopy bench test, 30 idle nodes created about 60,000 packets/s on the Warthog link and 68% CPU on the robot computer, against 8% with the Warthog alone.
-
-**Fix:** Isolate your stack from the robot. Run your own nodes in a different `ROS_DOMAIN_ID` (for example `1`) with a local-only DDS profile. Then run a single `domain_bridge` process that forwards only the topics you need between domain 0 (robot) and domain 1 (your stack):
+**Fix:** Run your stack in another `ROS_DOMAIN_ID` (e.g. `1`) with a local-only profile, and bridge only the topics you need with one `domain_bridge` process:
 
 ```yaml
 name: w200_bridge
@@ -226,48 +223,39 @@ topics:
     reversed: true          # your stack -> robot
 ```
 
-This also fixes the namespaced-TF problem, because the bridge remaps the robot's TF onto `/tf`. Two related settings helped under load: raise the UDP socket buffers to 4 MB (and raise `net.core.rmem_max` and `wmem_max` to match, otherwise the kernel silently caps them), and lower the writer heartbeat period to about 100 ms so lost reliable messages are resent quickly instead of after about 3 s. If your nodes accidentally run in domain 0 alongside the bridge, you get duplicate TF and `cmd_vel` loops. A launch-time check that raises an error when `ROS_DOMAIN_ID` is wrong is cheap insurance.
+This also solves the namespaced-TF problem. Under load, also raise UDP socket buffers to 4 MB (with matching `net.core.rmem_max`/`wmem_max`) and lower the writer heartbeat to about 100 ms. Add a launch-time check on `ROS_DOMAIN_ID`; nodes accidentally in domain 0 cause duplicate TF and `cmd_vel` loops.
 
-### Internet or SSH stops working when the Warthog is plugged in
-**Symptom:** Once the robot link is up, the payload computer loses internet (for example, RTK corrections from an NTRIP caster stop) or remote SSH sessions drop.
+### Internet or SSH drops when the Warthog is plugged in
+**Cause:** The robot interface took a default route via `192.168.131.1`.
 
-**Cause:** The interface to the robot picked up a default route via `192.168.131.1`, which has no route to the internet.
+**Fix:** `sudo ip route del default via 192.168.131.1`, or mark the connection "never use as default route".
 
-**Fix:** Delete that default route (`sudo ip route del default via 192.168.131.1`) or set the robot connection to "never use as default route" in netplan or NetworkManager.
-
-### The robot ignores autonomous commands, or teleop and autonomy fight
-**Symptom:** Your planner publishes valid commands on `/<namespace>/cmd_vel`, but the robot does not move, moves only sometimes, or jerks between two behaviors.
-
-**Cause:** `twist_mux` gives teleop sources higher priority than external `cmd_vel`. A Futaba transmitter that is switched on publishes continuously on `rc_teleop/cmd_vel` and overrides autonomy completely. A gamepad overrides autonomy for 0.5 s after every message while its enable button is held. If someone rests a hand on the enable button, the robot alternates between the two command sources. A second failure mode is two of your own nodes publishing to the same `cmd_vel` topic (for example, a leftover test node and the planner), which produces jittery motion.
+### Robot ignores autonomy, or teleop and autonomy fight
+**Cause:** Teleop outranks `cmd_vel` in `twist_mux`. A Futaba that's switched on overrides autonomy completely; a gamepad overrides for 0.5 s after each message while enable is held. Two of your own nodes publishing `cmd_vel` also causes jitter.
 
 **Fix:**
-- Turn off the RC transmitter before autonomous runs, and keep hands off the gamepad enable button unless you intend to take over.
-- Treat taking over with the gamepad as the intended manual override. It is a useful safety feature.
-- Have exactly one node in your stack publish to the robot's `cmd_vel`. If you need your own teleop mode, route it through your planner (Canopy's planner subscribes to `/cmd_vel/teleop` and forwards it when the mode is `TELEOP`), and clear any stored plan or detour when the mode changes.
-- Debug with `ros2 topic info -v /w200_0120/cmd_vel` to list all publishers, and echo `platform/cmd_vel_unstamped` to see what `twist_mux` actually sends.
+- Turn off the RC transmitter for autonomous runs and keep hands off the gamepad enable (it remains a useful manual override).
+- Have exactly one node publish to the robot's `cmd_vel`. Route your own teleop through the planner (Canopy forwards `/cmd_vel/teleop` in `TELEOP` mode) and clear stored plans on mode changes.
+- Debug with `ros2 topic info -v /w200_0120/cmd_vel` and echo `platform/cmd_vel_unstamped`.
 
-### The planner never sees the e-stop
-**Symptom:** Your node subscribes to `platform/emergency_stop` but never receives a message.
+### Planner never sees the e-stop
+**Cause:** The stop state is published best effort; a reliable subscriber (the default) never matches.
 
-**Cause:** QoS mismatch. The Warthog publishes the stop state as best effort, and a reliable subscriber (the ROS 2 default) never matches a best-effort publisher.
-
-**Fix:** Subscribe with `ReliabilityPolicy.BEST_EFFORT`, which matches both. While stopped, publish zero velocity and reset any internal command smoothing or integrators. Otherwise a turn command can wind up during the stop and run at full rate the moment the stop is released.
+**Fix:** Subscribe with `ReliabilityPolicy.BEST_EFFORT`. While stopped, publish zero velocity and reset any smoothing or integrators so commands don't wind up and fire on release.
 
 ### Clock problems on the payload computer
-**Symptom:** TF extrapolation errors, `colcon` warnings about files modified in the future, or bag timestamps that are off by days.
+**Symptom:** TF extrapolation errors, `colcon` "modified in the future" warnings, bag timestamps off by days.
 
-**Cause:** Single-board computers such as the Jetson have no battery-backed clock that survives long power-off, and no network time on a field hotspot without internet.
+**Fix:** Jetsons lack a persistent clock. Set the time each session (`sudo timedatectl set-time "YYYY-MM-DD HH:MM:SS"`) or, better, run `chrony` synced to the robot computer or GNSS.
 
-**Fix:** Set the time at the start of the session (`sudo timedatectl set-time "YYYY-MM-DD HH:MM:SS"`) or, better, run `chrony` and sync the payload computer to the robot computer or a GNSS time source, so all machines agree.
-
-### Field-test workflow tips
-- Run the stack inside `tmux` over SSH. A Wi-Fi dropout then does not kill the robot software.
-- Write a pre-test script that brings up the network links, pings every device (Warthog, GNSS, lidar, arm), checks that the lidar is actually sending data rather than just answering ping, reads the battery level, and refuses to start if anything failed. It turns a 20-minute "why doesn't it move" session into a 30-second check.
-- On a Jetson, stopping the desktop session (`sudo systemctl isolate multi-user.target`) frees noticeable CPU and RAM for perception.
-- Record bags of specific topics instead of `ros2 bag record -a`. Recording everything, including raw point clouds, can starve `/tf` on a loaded computer.
+### Field-test tips
+- Run the stack in `tmux` over SSH so Wi-Fi dropouts don't kill it.
+- Use a pre-test script that brings up links, pings every device, confirms the lidar is streaming, reads the battery, and refuses to start on failure.
+- On a Jetson, `sudo systemctl isolate multi-user.target` frees CPU and RAM.
+- Record specific topics, not `ros2 bag record -a`; recording raw point clouds can starve `/tf`.
 
 ## Summary
-The Warthog itself is reliable. Most of the bring-up time goes into the interfaces around it: the stop system, the `192.168.131.x` network, DDS discovery across several network interfaces, the namespaced topics and TF, and the `twist_mux` priorities that let teleop override autonomy. Bring the robot up in this order: power and stops, teleop, network link, DDS profile, a minimal bridge of the topics you need, and only then your autonomy stack. Keep a battery gauge and a pre-test checklist on hand for every field day. From there, natural next steps are fusing wheel odometry, IMU, and GNSS with `robot_localization`, and adding a navigation stack such as Nav2.
+The Warthog itself is reliable; bring-up time goes into the interfaces around it. Bring it up in this order: power and stops, teleop, network link, DDS profile, a minimal topic bridge, then your autonomy stack. Natural next steps are fusing odometry, IMU, and GNSS with `robot_localization` and adding Nav2.
 
 ## See Also:
 - [Husky Interfacing and Communication](/wiki/common-platforms/husky-interfacing-and-communication/)
