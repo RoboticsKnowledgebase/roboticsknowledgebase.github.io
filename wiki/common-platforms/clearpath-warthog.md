@@ -144,7 +144,7 @@ Two things catch almost every team:
 The velocity controller also has a 0.25 s `cmd_vel_timeout`. Publish at 10 Hz or more, including zeros when stopping, or the robot will stutter.
 
 ## Teleoperation
-Drive by hand before any autonomy to confirm stops, drivetrain, and lights work.
+Drive by hand before any autonomy to confirm stops, drivetrain, and lights work. Clearpath's [Warthog driving guide](https://www.clearpathrobotics.com/assets/guides/melodic/warthog/WarthogDriving.html) covers the basics.
 
 - **Futaba RC:** speed knob (top left) fully left, enable and hold the deadman switch (top right). Left stick drives, right stick turns.
 - **Gamepad:** set `platform.controller` in `robot.yaml`. On PS4, hold **L1** to enable (0.5 m/s), add **R1** for turbo (1.0 m/s).
@@ -265,6 +265,7 @@ The Warthog itself is reliable; bring-up time goes into the interfaces around it
 
 ## Further Reading
 - [Clearpath Robotics ROS 2 Getting Started](https://docs.clearpathrobotics.com/docs/ros/)
+- [Clearpath Warthog driving guide](https://www.clearpathrobotics.com/assets/guides/melodic/warthog/WarthogDriving.html)
 - [Fast DDS XML profiles (eProsima)](https://fast-dds.docs.eprosima.com/en/latest/fastdds/xml_configuration/xml_configuration.html)
 - [domain_bridge: ROS 2 package for bridging topics across domain IDs](https://github.com/ros2/domain_bridge)
 - [Project Canopy (MRSD 2026 Team J) source code](https://github.com/Project-Canopy-2026/canopy)
