@@ -197,6 +197,8 @@ wiki:
         url: /wiki/actuation/led-lights/
       - title: Selecting the Right Motor for Your Application
         url: /wiki/actuation/selecting-the-right-motor/
+      - title: FOC Motor Control on an STM32
+        url: /wiki/actuation/foc-motor-control-stm32/
   - title: Machine Learning
     url: /wiki/machine-learning/
     children:
