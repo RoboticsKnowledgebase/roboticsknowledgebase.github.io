@@ -85,7 +85,7 @@ Six-step drive energizes two phases at a time and is simple and efficient at hig
 ## Firmware Architecture
 The firmware uses two state machines with a strict division of responsibility:
 
-1. **The 20 kHz TIM1 update interrupt is the only code that writes the CCR (duty-cycle) registers.** It switches on a `volatile` drive mode: `OFF` (all phases at 50%), `SPIN` (open-loop rotation), `HOLD` (field at a fixed angle) and `FOC_V` (voltage-mode FOC).
+1. **The 20 kHz TIM1 update interrupt is the only code that writes the CCR (duty-cycle) registers.** It switches on a `volatile` drive mode: `OFF` (all phases at 50%, a zero-voltage brake; see below), `SPIN` (open-loop rotation), `HOLD` (field at a fixed angle) and `FOC_V` (voltage-mode FOC).
 2. **`main()` runs a non-blocking application state machine** that only changes the drive mode and its parameters: `START → INDEX_SEARCH → READY`, then either `RUN` (normal build) or `ALIGN → TEST → DONE` (calibration build), plus `FAULT`.
 
 ```mermaid
@@ -116,7 +116,24 @@ static void go_to(AppState next)
 /* in a state: if (HAL_GetTick() - state_entry_ms > TIMEOUT_MS) go_to(APP_FAULT); */
 ```
 
-With a single writer, the duty cycles can never be left half-updated by competing code, and "stop the motor" always means setting `drive_state = DRIVE_OFF`.
+With a single writer, the duty cycles can never be left half-updated by competing code.
+
+### `DRIVE_OFF` Is a Brake, Not a Stop
+Setting all three phases to 50% duty applies zero voltage across the windings, so a motor at rest stays at rest. However, the bridge keeps switching, and the three motor phases stay connected to each other through the MOSFETs. If the rotor is spinning when this state is entered, its back-EMF drives current around that loop and **brakes** the motor, heating the windings and MOSFETs. That makes `DRIVE_OFF` a useful brake or idle state, but it is not "off".
+
+A real stop turns all six MOSFETs off by clearing TIM1's main output enable (MOE) bit, which lets the motor coast. This is the right behavior for `FAULT`. The reference build used the zero-voltage brake for `FAULT`; the snippet below is the recommended change:
+
+```c
+case APP_FAULT:
+    drive_state = DRIVE_OFF;
+    __HAL_TIM_MOE_DISABLE_UNCONDITIONALLY(&htim1);   /* all six gates off: motor coasts */
+    break;
+```
+
+- Use `__HAL_TIM_MOE_DISABLE_UNCONDITIONALLY`. The plain `__HAL_TIM_MOE_DISABLE` macro only clears MOE once every channel is already disabled, so while CH1–3 and CH1N–3N are running it does nothing.
+- With OSSI = 0 (as configured here), clearing MOE releases the output pins. Check that the gate driver's inputs are pulled low when the pins float, so all six MOSFETs stay off.
+- Call `__HAL_TIM_MOE_ENABLE(&htim1)` to re-enable the outputs before driving again.
+- Even with all gates off, the MOSFET body diodes conduct if the motor's back-EMF rises above the bus voltage, pushing current back into the supply. At 12 V with a 360 KV motor this needs speeds above the motor's no-load speed, so it is not a concern here, but it matters for higher-KV motors or motors driven by their load.
 
 ## Bring-Up, Step by Step
 Each step below builds on the previous one. Do not move on until the current step's check passes.
@@ -284,7 +301,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     if (htim->Instance != TIM1) return;
 
     switch (drive_state) {
-    case DRIVE_OFF:   set_phase_voltages(0.0f, 0.0f);         break; /* all 50% */
+    case DRIVE_OFF:   set_phase_voltages(0.0f, 0.0f);         break; /* all 50%: zero-voltage brake */
     case DRIVE_SPIN:  index_search_spin();                    break; /* 1 Hz, A = 0.08 */
     case DRIVE_HOLD:  set_phase_voltages(hold_angle, 0.08f);  break;
     case DRIVE_FOC_V: set_phase_voltages(electrical_angle() + HALF_PI, foc_amp); break;
@@ -311,12 +328,12 @@ These are the problems that actually cost time during the reference bring-up.
 - **Integer division truncates silently.** `(count * 360) / 4000U` and `4000 / 7` both lose the fraction. Do all angle math in `float`.
 - **The encoder counter wraps at 65535, not once per revolution.** Set TIM4's ARR to counts − 1 (3999).
 - **`fmodf` returns negative results for negative inputs.** Add 2π when the result is below zero.
-- **Mechanical and electrical units mixed.** Subtracting a *mechanical* offset from an *electrical* angle gives a constant error. The four-angle test in Step 6 showed every reading off by the same ~86°, and that constant error was the clue.
+- **Mechanical and electrical units mixed.** Subtracting a *mechanical* offset from an *electrical* angle gives a constant error. With the 6.06 rad offset and 7 pole pairs, the error is $6.06 \times (7 - 1) \bmod 2\pi \approx 283°$ (that is, $-77°$) at every angle. The four-angle test in Step 6 showed every reading off by the same amount, and that constant error was the clue.
 - **`sin` instead of `cos`.** With `sin`, "angle 0" is not along phase A. Nothing looks wrong until the Park transform or the alignment is 90° off.
 - **Double literals in the ISR.** `6.06` without an `f` is a `double`. The Cortex-M4F FPU is single-precision only, so double math falls back to slow software routines inside a 50 µs interrupt. Write `6.06f` and use `cosf` and `fmodf`.
 
 **Architecture**
-- **Multiple writers of the CCRs.** A "kill" function in `main()` that set all CCRs to 50% was overwritten by the ISR 50 µs later. Let only the ISR write CCRs; everything else changes `drive_state`.
+- **Multiple writers of the CCRs.** A "kill" function in `main()` that set all CCRs to 50% was overwritten by the ISR 50 µs later. Let only the ISR write CCRs; everything else changes `drive_state`. Even when it worked, 50% on all phases is a zero-voltage brake rather than off; to really stop, disable the outputs (see [`DRIVE_OFF` Is a Brake, Not a Stop](#drive_off-is-a-brake-not-a-stop)).
 - **Blocking calls in interrupts.** A `printf` over a blocking UART, or a `HAL_Delay`, inside an ISR stalls the 20 kHz loop. Keep ISRs short and use `HAL_GetTick()` timestamps in `main()` instead of delays.
 - **The incremental encoder's zero resets at every power-up.** Use the index pulse, or read the absolute angle over SPI.
 
