@@ -16,6 +16,9 @@ The Clearpath Robotics Warthog (W200) is a large, rugged, skid-steer UGV for out
 9. [Summary](#summary)
 
 ## Platform Overview
+
+![Clearpath Warthog UGV](/assets/images/common-platforms/warthog.JPG)
+
 | Property | Value |
 |---|---|
 | Dimensions (L x W x H) | 1.52 x 1.38 x 0.83 m |
@@ -35,7 +38,7 @@ Each side has one motor driving two wheels, so the robot is modeled as a differe
 **Software generations.** Older Warthogs run Ubuntu 20.04 / ROS Noetic (`warthog_*` packages). Newer or upgraded ones run Ubuntu 22.04 / ROS 2 Humble with the unified Clearpath packages (`clearpath_common`, `clearpath_robot`, `clearpath_config`), and all topics live under a serial-number namespace such as `/w200_0120/`. This guide assumes ROS 2 Humble. For Noetic, see the [ROS 1 - ROS 2 bridge](/wiki/interfacing/ros1-ros2-bridge/) entry or reflash following Clearpath's ROS 2 guide.
 
 ## Powering On and Off
-1. Release all four corner stop buttons (twist until they pop out). Leave any external computer's Ethernet unplugged until step 3 finishes (see [Troubleshooting](#robot-stays-solid-red-and-never-reaches-flashing-red)).
+1. Release all four corner stop buttons (twist until they pop out). Leave any external computer's Ethernet unplugged until step 3 finishes (see [Troubleshooting](#troubleshooting), issue 1).
 2. Turn on the wireless stop remote (hold power for 1 s). Keep it on your person, never on the robot.
 3. Twist the red main power button on the back. Lights flash red while the computer and MCU boot.
 4. Release the stop with the remote (see [below](#releasing-the-stop-with-the-wireless-remote)). You should hear a relay click.
@@ -55,6 +58,9 @@ Each side has one motor driving two wheels, so the robot is modeled as a differe
 > The robot also stops if the remote loses its link. At the edge of its range this causes intermittent stops that look like software bugs. Check the lights before you debug code.
 
 ### Releasing the stop with the wireless remote
+
+![Warthog wireless stop remote](/assets/images/common-platforms/wireless-stop-remote.png)
+
 1. Make sure the red stop button on the remote is released (twist and pull it out).
 2. Make sure the remote's battery is charged.
 3. Press the green button, then the **Release** button, then press and hold the green button until the light flashes.
@@ -146,6 +152,8 @@ The velocity controller also has a 0.25 s `cmd_vel_timeout`. Publish at 10 Hz or
 ## Teleoperation
 Drive by hand before any autonomy to confirm stops, drivetrain, and lights work. Clearpath's [Warthog driving guide](https://www.clearpathrobotics.com/assets/guides/melodic/warthog/WarthogDriving.html) covers the basics.
 
+![Futaba RC transmitter with the speed knob (top left) and deadman switch (top right)](/assets/images/common-platforms/futaba.png)
+
 - **Futaba RC:** speed knob (top left) fully left, enable and hold the deadman switch (top right). Left stick drives, right stick turns.
 - **Gamepad:** set `platform.controller` in `robot.yaml`. On PS4, hold **L1** to enable (0.5 m/s), add **R1** for turbo (1.0 m/s).
 - **Command line:**
@@ -167,15 +175,18 @@ Start each session slowly in an open area, with one person holding the e-stop in
 - **Fording:** keep payload on the central chassis and bilge outlets clear.
 
 ## Troubleshooting
+Issues are listed in the order you are likely to hit them, from startup to field testing.
 
-### Robot stays solid red and never reaches flashing red
+### 1. Robot stays solid red and never reaches flashing red
 **Symptom:** After power-on, the body lights stay solid red instead of switching to flashing red (stop engaged). The robot never reaches the state where you can press **GO** and teleop.
 
 **Cause:** An external computer plugged into the robot's Ethernet appears to interfere with the computer-MCU link during boot. Solid red means that link is down.
 
 **Fix:** Unplug the external Ethernet cable. The robot then enters flashing red as expected, and you can continue with the normal power-on steps. Once it has started up, plug the cable back in; this does not affect normal operation. The problem only occurs during startup, so connect your payload computer after the robot reaches flashing red.
 
-### Topics visible but no messages arrive
+---
+
+### 2. Topics visible but no messages arrive
 **Cause:** Fast DDS advertises on every interface (Wi-Fi, sensor nets, Docker), so the robot replies to addresses it can't reach.
 
 **Fix:** Restrict UDP to loopback and the robot link, and add the robot as a unicast peer:
@@ -197,7 +208,9 @@ Start each session slowly in an open area, with one person holding the e-stop in
 
 Set `export FASTRTPS_DEFAULT_PROFILES_FILE=/path/to/profile.xml` in `~/.bashrc`, then run `ros2 daemon stop`. A stale daemon is the usual reason the profile "does not work".
 
-### Robot computer slows down when your stack runs
+---
+
+### 3. Robot computer slows down when your stack runs
 **Cause:** Every process on your computer is a DDS participant the robot must track, and the traffic grows faster than the node count. In a Canopy test, 30 idle nodes caused about 60,000 packets/s and 68% robot CPU (vs. 8% alone).
 
 **Fix:** Run your stack in another `ROS_DOMAIN_ID` (e.g. `1`) with a local-only profile, and bridge only the topics you need with one `domain_bridge` process:
@@ -225,12 +238,16 @@ topics:
 
 This also solves the namespaced-TF problem. Under load, also raise UDP socket buffers to 4 MB (with matching `net.core.rmem_max`/`wmem_max`) and lower the writer heartbeat to about 100 ms. Add a launch-time check on `ROS_DOMAIN_ID`; nodes accidentally in domain 0 cause duplicate TF and `cmd_vel` loops.
 
-### Internet or SSH drops when the Warthog is plugged in
+---
+
+### 4. Internet or SSH drops when the Warthog is plugged in
 **Cause:** The robot interface took a default route via `192.168.131.1`.
 
 **Fix:** `sudo ip route del default via 192.168.131.1`, or mark the connection "never use as default route".
 
-### Robot ignores autonomy, or teleop and autonomy fight
+---
+
+### 5. Robot ignores autonomy, or teleop and autonomy fight
 **Cause:** Teleop outranks `cmd_vel` in `twist_mux`. A Futaba that's switched on overrides autonomy completely; a gamepad overrides for 0.5 s after each message while enable is held. Two of your own nodes publishing `cmd_vel` also causes jitter.
 
 **Fix:**
@@ -238,15 +255,21 @@ This also solves the namespaced-TF problem. Under load, also raise UDP socket bu
 - Have exactly one node publish to the robot's `cmd_vel`. Route your own teleop through the planner (Canopy forwards `/cmd_vel/teleop` in `TELEOP` mode) and clear stored plans on mode changes.
 - Debug with `ros2 topic info -v /w200_0120/cmd_vel` and echo `platform/cmd_vel_unstamped`.
 
-### Planner never sees the e-stop
+---
+
+### 6. Planner never sees the e-stop
 **Cause:** The stop state is published best effort; a reliable subscriber (the default) never matches.
 
 **Fix:** Subscribe with `ReliabilityPolicy.BEST_EFFORT`. While stopped, publish zero velocity and reset any smoothing or integrators so commands don't wind up and fire on release.
 
-### Clock problems on the payload computer
+---
+
+### 7. Clock problems on the payload computer
 **Symptom:** TF extrapolation errors, `colcon` "modified in the future" warnings, bag timestamps off by days.
 
 **Fix:** Jetsons lack a persistent clock. Set the time each session (`sudo timedatectl set-time "YYYY-MM-DD HH:MM:SS"`) or, better, run `chrony` synced to the robot computer or GNSS.
+
+---
 
 ### Field-test tips
 - Run the stack in `tmux` over SSH so Wi-Fi dropouts don't kill it.
