@@ -460,6 +460,8 @@ wiki:
         url: /wiki/planning/move-base-flex/
       - title: Manipulator Trajectory Planning using CuRoBo
         url: /wiki/planning/curobo-trajectory-planning/
+      - title: Agentic Task Planning and Execution
+        url: /wiki/planning/agentic-task-planning-and-execution/
 ## Main links appear in the header.
 main:
   - title: Wiki

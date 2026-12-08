@@ -11,6 +11,9 @@ We are actively seeking contributions to expand the resources available in this 
 - **[Advanced MoveIt usage for Manipulator Motion Planning](/wiki/planning/advanced-moveit-manipulator-planning/)**
   Discusses motion planning for dual XArm 7 manipulators using RRTStar and Cartesian planners. Includes details on custom cost objectives and testing in simulation.
 
+- **[Agentic Task Planning and Execution](/wiki/planning/agentic-task-planning-and-execution/)**
+  Reviews how LLM coding agents plan and execute long-horizon robot tasks (code-as-policy, skill registration, learning from failure) and shares implementation lessons from an agentic behavior-tree pipeline with YAML skill contracts, BehaviorTree.CPP, and ROS 2.
+
 - **[A* Implementation Guide](/wiki/planning/astar-planning-implementation-guide/)**
   A step-by-step tutorial on implementing the A* algorithm for robot motion planning. Covers key concepts such as heuristic design, map representation, and non-holonomic motion primitives for Ackermann vehicles.
 
