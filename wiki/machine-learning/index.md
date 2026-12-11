@@ -89,6 +89,9 @@ This section demonstrates how machine learning enhances robotic systems by enabl
 - **[Optical Flow: Classical to Deep Learning Implementation](/wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/)**
   Comparative guide from traditional optical-flow methods to modern deep-learning implementations.
 
+- **[NVIDIA Cosmos World Models for Perception Data Augmentation](/wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/)**
+  Practical guide to relighting a small labeled image set with NVIDIA Cosmos DiffusionRenderer, keeping labels valid, and comparing the result against matched classical augmentation, with a short map of which Cosmos model fits which job.
+
 ## Resources
 
 - [GIMP Installation Guide](https://www.gimp.org/)
