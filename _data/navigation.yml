@@ -197,6 +197,8 @@ wiki:
         url: /wiki/actuation/led-lights/
       - title: Selecting the Right Motor for Your Application
         url: /wiki/actuation/selecting-the-right-motor/
+      - title: Visual Servoing for Perpendicular Contact with a Multi-DOF Robotic Arm
+        url: /wiki/actuation/visual-servoing-perpendicular-contact/
   - title: Machine Learning
     url: /wiki/machine-learning/
     children:
@@ -246,6 +248,8 @@ wiki:
         url: /wiki/machine-learning/deep-learning-techniques-for-3d-datasets/
       - title: Optical Flow - Classical to Deep Learning Implementation
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
+      - title: NVIDIA Cosmos World Models for Perception Data Augmentation
+        url: /wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/
       - title: "Evaluating Learned Robot Policies and Agents: A Practitioner's Guide"
         url: /wiki/machine-learning/evaluating-learned-robot-policies-and-agents/
   - title: State Estimation
