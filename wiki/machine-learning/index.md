@@ -91,6 +91,8 @@ This section demonstrates how machine learning enhances robotic systems by enabl
 
 - **[NVIDIA Cosmos World Models for Perception Data Augmentation](/wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/)**
   Practical guide to relighting a small labeled image set with NVIDIA Cosmos DiffusionRenderer, keeping labels valid, and comparing the result against matched classical augmentation, with a short map of which Cosmos model fits which job.
+- **[Evaluating Learned Robot Policies and Agents: A Practitioner's Guide](/wiki/machine-learning/evaluating-learned-robot-policies-and-agents/)**
+  Practical guide to testing reinforcement learning, imitation-learned and VLA policies and LLM robot agents well enough to sign off a requirement. Covers the trial protocol, metrics beyond binary success, trial counts and Wilson intervals, paired comparisons, when simulation or a world model can stand in for the robot, and a dated benchmark snapshot.
 
 ## Resources
 

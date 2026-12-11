@@ -250,6 +250,8 @@ wiki:
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
       - title: NVIDIA Cosmos World Models for Perception Data Augmentation
         url: /wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/
+      - title: "Evaluating Learned Robot Policies and Agents: A Practitioner's Guide"
+        url: /wiki/machine-learning/evaluating-learned-robot-policies-and-agents/
   - title: State Estimation
     url: /wiki/state-estimation/
     children:
