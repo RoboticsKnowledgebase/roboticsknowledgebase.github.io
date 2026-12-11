@@ -1,5 +1,5 @@
 ---
-date: 2026-12-03
+date: 2026-12-11
 title: Evaluating Multi-Robot Path Planning with SMART
 ---
 Multi-Agent Path Finding (MAPF) produces collision-free routes for multiple robots, but a valid grid plan is not automatically a safe or efficient execution plan. Real robots accelerate, decelerate, turn, drift, and experience delays. SMART (Scalable Multi-Agent Realistic Testbed) helps expose this gap by executing MAPF plans in a physics-based multi-robot simulation, coordinating them with an Action Dependency Graph, and reporting execution statistics. This tutorial explains the assumptions behind SMART, builds and runs the public implementation, connects a planner through SMART's text-file interface, and develops a repeatable method for comparing plans under realistic execution conditions.
@@ -43,6 +43,26 @@ The public repository exposes this workflow through commands and files. It does 
 The [SMART web demo](https://smart-mapf.github.io/demo/) is the quickest way to inspect the interface and visualize bundled examples. It is useful for familiarization, demonstrations, and checking whether a map or path looks correct.
 
 A local source build is preferable when an experiment needs custom planner output, repeatable batch runs, headless execution, automated result collection, or changes to robot and uncertainty parameters. The public README specifies Ubuntu 22.04. The commands below should be run on Ubuntu 22.04 or an equivalent Linux environment; macOS and Windows are not documented build targets.
+
+### What SMART looks like
+
+The following screenshots show the SMART web demo with several environments loaded. They illustrate the browser interface and robot visualization; the local ARGoS viewer launched by `run_sim.py` has a different interface. In the web demo, the Examples panel lists bundled maps and agent-count options, while the main viewport displays the environment and robots.
+
+![SMART web demo showing robots among large white obstacle regions, with the bundled Examples panel on the right.](/assets/images/simulation/smart-demo-overview.png)
+
+*Environment overview. The viewport shows free space, obstacle boundaries, and robot placement. Compare this geometry against the input map before interpreting a run.*
+
+![SMART web demo showing many robots and scattered white obstacles on the random-64-64-10 map, with the 500-agent option highlighted.](/assets/images/simulation/smart-demo-random-map.png)
+
+*Random-obstacle example. The `random-64-64-10` entry has the 500-agent option highlighted. This view helps readers see how robots and obstacles are distributed across a larger scenario; a screenshot alone does not establish execution performance.*
+
+![SMART web demo showing a warehouse environment with long parallel obstacle rows separated by narrow aisles.](/assets/images/simulation/smart-demo-warehouse.png)
+
+*Warehouse example. Parallel rows form aisles connected by cross passages. Inspect these constrained regions when evaluating interactions and bottlenecks, rather than relying only on total robot count.*
+
+![Close-up of mobile robots positioned on a grid among white rectangular obstacles in SMART.](/assets/images/simulation/smart-demo-robot-detail.png)
+
+*Robot detail. A closer view makes robot footprints and spacing relative to obstacles easier to inspect. Use a visual run to check placement and route orientation before collecting headless results.*
 
 ## Installing SMART on Ubuntu 22.04
 
