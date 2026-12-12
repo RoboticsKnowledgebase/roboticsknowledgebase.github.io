@@ -108,6 +108,8 @@ wiki:
         url: /wiki/sensing/azure-block-detection/
       - title: Camera Calibration
         url: /wiki/sensing/camera-calibration/
+      - title: Practical Camera Calibration with mrcal
+        url: /wiki/sensing/mrcal-camera-calibration/
       - title: Camera-IMU Calibration using Kalibr
         url: /wiki/sensing/camera-imu-calibration/
       - title: Computer Vision Considerations

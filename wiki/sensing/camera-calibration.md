@@ -14,6 +14,7 @@ Camera Calibration is the process of estimating internal or external parameters 
 ## Tools for Camera Calibration
 There are multiple methods of camera calibration depending on what you are trying to achieve. Some specific tutorials on camera calibration are listed below:
 
+- [Practical Camera Calibration with mrcal](/wiki/sensing/mrcal-camera-calibration/) - Calibrating mono, stereo, and wide-angle cameras with mrcal and verifying how good the calibration is
 - [Camera IMU Calibration](/wiki/sensing/camera-imu-calibration.md) - Using the Kalibr library to calibrate a camera and IMU
     - Kalibr can also be used for intrinsic camera calibration as shown in [this video](https://www.youtube.com/watch?app=desktop&v=puNXsnrYWTY)
 - [Hand-Eye Calibration with easy_handeye](/wiki/sensing/easy-handeye.md) - Using the easy_handeye library to perform extrinsic camera calibration with a robotic arm
