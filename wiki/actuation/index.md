@@ -27,6 +27,9 @@ The "Controls & Actuation" section provides a detailed guide to implementing and
 - **[MoveIt Hybrid Planning Architecture for Motion Compensation](/wiki/actuation/moveit-hybrid-planning-architecture/)**
   Explains manager-global-local planner coordination in MoveIt hybrid planning and a practical motion compensation adaptation.
 
+- **[FOC Motor Control on an STM32](/wiki/actuation/foc-motor-control-stm32/)**
+  Step-by-step bring-up of encoder-based field-oriented control for a BLDC/PMSM on an STM32: PWM and dead-time, open-loop drive, electrical angle, index and alignment, angle validation, and voltage-mode FOC, with common pitfalls.
+
 - **[LED Lighting for Robotics](/wiki/actuation/led-lights/)**
   Practical overview of LED lighting design for robotic platforms, including communication use cases, optics, power, and implementation tradeoffs.
 

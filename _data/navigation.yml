@@ -199,6 +199,8 @@ wiki:
         url: /wiki/actuation/selecting-the-right-motor/
       - title: Visual Servoing for Perpendicular Contact with a Multi-DOF Robotic Arm
         url: /wiki/actuation/visual-servoing-perpendicular-contact/
+      - title: FOC Motor Control on an STM32
+        url: /wiki/actuation/foc-motor-control-stm32/
   - title: Machine Learning
     url: /wiki/machine-learning/
     children:
