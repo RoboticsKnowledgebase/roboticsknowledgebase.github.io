@@ -27,6 +27,9 @@ This section focuses on **networking techniques, tools, and protocols** commonly
 - **[Real-Time Video Processing on Jetson with GStreamer](/wiki/networking/gstreamer-jetson-realtime-video/)**
   A comprehensive guide to using GStreamer on Jetson Orin for hardware-accelerated video streaming over networks. Covers zero-copy video processing with NVMM, UDP/RTP streaming pipelines, H.264 encoding, and integration with Python/C++ for teleoperation and remote monitoring applications.
 
+- **[Choosing a Robot Communication Protocol: ROS 2/DDS, gRPC, MQTT and Raw Sockets, Measured](/wiki/networking/robot-communication-protocols/)**
+  Compares ROS 2 over DDS (Fast DDS and Cyclone DDS), gRPC, MQTT, raw TCP, raw UDP and QUIC on one real robot-to-headset workload under emulated Wi-Fi. Reports fresh video frames, delivery and state latency for each, explains the settings that fix the worst defaults, and ends with a decision matrix for video, control state, commands and cloud telemetry.
+
 ## Resources
 
 ### General Networking
