@@ -468,6 +468,8 @@ wiki:
         url: /wiki/planning/move-base-flex/
       - title: Manipulator Trajectory Planning using CuRoBo
         url: /wiki/planning/curobo-trajectory-planning/
+      - title: Perception-Based Grasp Planning
+        url: /wiki/planning/perception-based-grasp-planning/
 ## Main links appear in the header.
 main:
   - title: Wiki

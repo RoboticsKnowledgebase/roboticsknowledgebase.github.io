@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 268" width="1000" height="268" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="268" fill="#ffffff"/>
+
+  <!-- Stage bands -->
+  <g font-size="19" font-weight="bold" text-anchor="middle">
+    <rect x="20" y="10" width="304" height="34" rx="6" fill="#dbeafe"/>
+    <text x="172" y="34" fill="#1e3a8a">Perception</text>
+    <rect x="348" y="10" width="468" height="34" rx="6" fill="#dcfce7"/>
+    <text x="582" y="34" fill="#14532d">Grasp Planning</text>
+    <rect x="840" y="10" width="140" height="34" rx="6" fill="#fef3c7"/>
+    <text x="910" y="34" fill="#78350f">Execution</text>
+  </g>
+
+  <!-- Boxes -->
+  <g fill="#ffffff" stroke-width="2.5">
+    <rect x="20" y="58" width="140" height="118" rx="8" stroke="#3b82f6"/>
+    <rect x="184" y="58" width="140" height="118" rx="8" stroke="#3b82f6"/>
+    <rect x="348" y="58" width="140" height="118" rx="8" stroke="#22c55e"/>
+    <rect x="512" y="58" width="140" height="118" rx="8" stroke="#22c55e"/>
+    <rect x="676" y="58" width="140" height="118" rx="8" stroke="#22c55e"/>
+    <rect x="840" y="58" width="140" height="118" rx="8" stroke="#f59e0b"/>
+  </g>
+  <g fill="#1f2937" text-anchor="middle" font-size="21" font-weight="bold">
+    <text x="90" y="92">1. Sense</text>
+    <text x="254" y="92">2. Segment</text>
+    <text x="418" y="92">3. Propose</text>
+    <text x="582" y="92">4. Score</text>
+    <text x="746" y="92">5. Filter</text>
+    <text x="910" y="92">6. Execute</text>
+  </g>
+  <g fill="#334155" text-anchor="middle" font-size="18">
+    <text x="90" y="128">color +</text>
+    <text x="90" y="152">depth image</text>
+    <text x="254" y="128">object</text>
+    <text x="254" y="152">masks</text>
+    <text x="418" y="128">candidate</text>
+    <text x="418" y="152">grasps</text>
+    <text x="582" y="128">rank by</text>
+    <text x="582" y="152">quality</text>
+    <text x="746" y="128">reachable,</text>
+    <text x="746" y="152">no collisions</text>
+    <text x="910" y="128">grasp, lift</text>
+    <text x="910" y="152">and check</text>
+  </g>
+
+  <!-- Forward arrows -->
+  <g stroke="#475569" stroke-width="2.5" fill="none">
+    <line x1="160" y1="117" x2="182" y2="117" marker-end="url(#arrow)"/>
+    <line x1="324" y1="117" x2="346" y2="117" marker-end="url(#arrow)"/>
+    <line x1="488" y1="117" x2="510" y2="117" marker-end="url(#arrow)"/>
+    <line x1="652" y1="117" x2="674" y2="117" marker-end="url(#arrow)"/>
+    <line x1="816" y1="117" x2="838" y2="117" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Retry loop -->
+  <path d="M910,176 L910,222 L90,222 L90,179" stroke="#475569" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#arrow)"/>
+  <text x="500" y="254" text-anchor="middle" font-size="19" fill="#334155">If the grasp fails, take a new image and try again</text>
+</svg>

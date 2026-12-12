@@ -47,6 +47,9 @@ We are actively seeking contributions to expand the resources available in this 
 - **[Overview of Motion Planning](/wiki/planning/planning-overview/)**
   Introduces key motion planning paradigms, such as search-based and sampling-based methods, with examples like D* Lite and RRT.
 
+- **[Perception-Based Grasp Planning](/wiki/planning/perception-based-grasp-planning/)**
+  Compares analytic, heuristic and learned approaches for planning grasps from RGB-D camera data. Covers common pitfalls on a real robot such as noisy depth, calibration errors and clutter.
+
 - **[Resolved-Rate Motion Control](/wiki/planning/resolved-rates/)**
   A Jacobian-based control scheme for precise Cartesian movements of robot manipulators, ideal for real-time applications like surgical robotics and motion compensation.
 
