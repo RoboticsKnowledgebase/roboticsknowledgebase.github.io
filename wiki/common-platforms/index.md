@@ -20,6 +20,9 @@ We encourage contributions to further enhance the knowledge base in this section
 - **[Building a Custom Drone for the DARPA Triage Challenge](/wiki/common-platforms/building-custom-drone-for-darpa-triage-challenge/)**
   A comprehensive guide to designing and building UAVs for disaster scenarios. Covers both modified commercial platforms and fully custom designs, including hardware selection, electrical integration, and software configuration.
 
+- **[Clearpath Warthog: Setup, Integration, and Troubleshooting](/wiki/common-platforms/clearpath-warthog/)**
+  A field-tested guide to bringing up the Clearpath Warthog UGV with ROS 2 Humble. Covers power and stop systems, battery management, networking and Fast DDS configuration, `twist_mux` command priorities, payload mounting, and troubleshooting common integration issues.
+
 - **[Configure VS Code for ROS 2](/wiki/common-platforms/configure-vscode-for-ros2/)**
   A guide on setting up Visual Studio Code for ROS 2 development, including debugging with GDB, using symlink-install with colcon, and automating builds with tasks.json.
 

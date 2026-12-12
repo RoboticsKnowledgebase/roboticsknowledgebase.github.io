@@ -47,6 +47,8 @@ wiki:
     children:
       - title: Asctec Pelican UAV Setup Guide
         url: /wiki/common-platforms/asctec-uav-setup-guide/
+      - title: Clearpath Warthog
+        url: /wiki/common-platforms/clearpath-warthog/
       - title: DJI Breakdown for Technical Projects
         url: /wiki/common-platforms/dji-drone-breakdown-for-technical-projects/
       - title: DJI SDK
@@ -197,6 +199,8 @@ wiki:
         url: /wiki/actuation/led-lights/
       - title: Selecting the Right Motor for Your Application
         url: /wiki/actuation/selecting-the-right-motor/
+      - title: Visual Servoing for Perpendicular Contact with a Multi-DOF Robotic Arm
+        url: /wiki/actuation/visual-servoing-perpendicular-contact/
   - title: Machine Learning
     url: /wiki/machine-learning/
     children:
@@ -246,6 +250,10 @@ wiki:
         url: /wiki/machine-learning/deep-learning-techniques-for-3d-datasets/
       - title: Optical Flow - Classical to Deep Learning Implementation
         url: /wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/
+      - title: NVIDIA Cosmos World Models for Perception Data Augmentation
+        url: /wiki/machine-learning/nvidia-cosmos-world-models-for-data-augmentation/
+      - title: "Evaluating Learned Robot Policies and Agents: A Practitioner's Guide"
+        url: /wiki/machine-learning/evaluating-learned-robot-policies-and-agents/
   - title: State Estimation
     url: /wiki/state-estimation/
     children:
@@ -328,6 +336,8 @@ wiki:
         url: /wiki/simulation/mujoco-robot-modeling/
       - title: Creating a URDF from a CAD Model using OnShape
         url: /wiki/simulation/cad-to-urdf/
+      - title: Evaluating Multi-Robot Path Planning with SMART
+        url: /wiki/simulation/evaluating-multi-robot-path-planning-with-smart/
   - title: Interfacing
     url: /wiki/interfacing/
     children:
@@ -460,6 +470,8 @@ wiki:
         url: /wiki/planning/move-base-flex/
       - title: Manipulator Trajectory Planning using CuRoBo
         url: /wiki/planning/curobo-trajectory-planning/
+      - title: Perception-Based Grasp Planning
+        url: /wiki/planning/perception-based-grasp-planning/
       - title: Agentic Task Planning and Execution
         url: /wiki/planning/agentic-task-planning-and-execution/
 ## Main links appear in the header.
