@@ -472,6 +472,8 @@ wiki:
         url: /wiki/planning/curobo-trajectory-planning/
       - title: Perception-Based Grasp Planning
         url: /wiki/planning/perception-based-grasp-planning/
+      - title: Agentic Task Planning and Execution
+        url: /wiki/planning/agentic-task-planning-and-execution/
 ## Main links appear in the header.
 main:
   - title: Wiki
