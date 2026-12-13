@@ -86,6 +86,9 @@ This section demonstrates how machine learning enhances robotic systems by enabl
 - **[Deep Learning Techniques for 3D Datasets](/wiki/machine-learning/deep-learning-techniques-for-3d-datasets/)**
   Survey of methods and implementation patterns for deep learning over point clouds and other 3D data modalities.
 
+- **[Choosing a 3D Representation for Robot Perception](/wiki/machine-learning/3d-representations-for-robot-perception/)**
+  Comparison of voxels, point clouds, meshes, and implicit fields: memory, conversions, training losses, and which to use for which robot task.
+
 - **[Optical Flow: Classical to Deep Learning Implementation](/wiki/machine-learning/optical-flow-classical-to-deep-learning-implementation/)**
   Comparative guide from traditional optical-flow methods to modern deep-learning implementations.
 
