@@ -63,13 +63,13 @@ PX4 provides features like multi-platform support, advanced flight modes (autono
    - **PX4 Autopilot:** An open-source flight control software widely adopted in research for its flexibility and extensive community support. It supports various hardware platforms and is suitable for custom drone development. [PX4 Autopilot](https://px4.io/)
 
 2. **DJI Drones:**
-   - **DJI Tello:** A compact and affordable quadrotor suitable for educational purposes, offering programmable interfaces. It provides a user-friendly experience with features like electronic image stabilization and multiple flight modes. [DJI Tello](https://www.dji.com/tello)
+   - **DJI Tello:** A compact and affordable quadrotor suitable for educational purposes, offering programmable interfaces. It provides a user-friendly experience with features like electronic image stabilization and multiple flight modes. [Tello support FAQ](https://www.ryzerobotics.com/tello/faq)
 
 3. **Crazyflie Nano Quadrotors:**
    - **Crazyflie 2.1:** A versatile and open-source nano quadrotor ideal for research and education in robotics and control engineering. Its small size makes it suitable for indoor experiments and swarming studies. [Crazyflie 2.1](https://www.bitcraze.io/products/old-products/crazyflie-2-1/)
 
 4. **Parrot Drones:**
-   - **Parrot AR.Drone 2.0:** A user-friendly quadrotor with an open API, facilitating research in autonomous navigation and human-machine interaction. It features a robust design and is equipped with front and vertical cameras. [Parrot AR.Drone 2.0](https://www.parrot.com/us/drones/ar-drone-20-elite-edition)
+   - **Parrot AR.Drone 2.0:** A user-friendly quadrotor with an open API, facilitating research in autonomous navigation and human-machine interaction. It features a robust design and is equipped with front and vertical cameras. [Parrot AR.Drone 2.0 documentation](https://www.parrot.com/en/support/documentation/ar-drone)
 
 5. **UniQuad Platform:**
    - **UniQuad:** A unified and versatile quadrotor platform series designed for UAV research and applications, offering modular components for various tasks. It supports multiple configurations and is suitable for both indoor and outdoor experiments. [UniQuad](https://hkust-aerial-robotics.github.io/UniQuad/)
@@ -88,6 +88,12 @@ PX4 provides features like multi-platform support, advanced flight modes (autono
 | **Programming Languages** | Supports C++, Python, and more through MAVLink protocol. | Supports Scratch and Python via SDK. | Supports Python and C through open-source APIs. | Supports Python and JavaScript via API. | Supports C++ and Python; flexible for various programming needs. | Supports C++ and Python; suitable for implementing custom algorithms. |
 | **Availability of Parts** | Widely available; supports various hardware components. | Proprietary parts; limited availability. | Components available through manufacturer and third parties. | Parts available through manufacturer and select retailers. | Components are modular and can be sourced or fabricated. | Open-hardware design allows the user to customize it freely. |
  
+**Serviceability check:**
+
+Before choosing a drone for a class or lab, take one commonly replaced part and verify the replacement path for the exact model. Record the model variant, the part identifier or revision when available, and the source you checked. For example, the [Tello FAQ](https://www.ryzerobotics.com/tello/faq) explains how its propellers are marked, and [Bitcraze's propeller pack](https://store.bitcraze.io/products/propeller-pack) names the Crazyflie 2.1 it fits.
+
+When evaluating a pre-owned part, also record its stated condition and ask for photos of the label and connector if the listing leaves those details unclear. [Reboot Hub's parts-matching examples](https://reboot-hub.com/blogs/the-reboot-hub-chronicle/dji-drone-parts-oem-pulled-replacements-compatibility), published by an independent supplier, show how that evidence can be recorded for selected DJI drones. Keep any unverified match open and confirm it against documentation for the exact model.
+
 **Resources and Tutorials:**
 
 PX4:
@@ -111,7 +117,7 @@ Parrot
 - **[Parrot Drone SDK](https://developer.parrot.com/docs/index.html)**
 
 UniQuad
-- **[UniQuad (Project Page)](https://developer.parrot.com/docs/index.html)**
+- **[UniQuad (Project Page)](https://hkust-aerial-robotics.github.io/UniQuad/)**
 - **[`UniQuad` (GitHub)](https://github.com/HKUST-Aerial-Robotics/UniQuad)**
 
 Agilicious
