@@ -10,3 +10,4 @@ Links to help you get started:
 - Screencasts which are useful for improving your programming workflow: <http://vimcasts.org/episodes/>
 - A detailed step-by-step tutorial into the Vim world: <https://www.swaroopch.com/notes/vim/>
 - A list of the most popular Vim plugins: <https://vimawesome.com/>
+- Vim keyboard cheat sheet, interactive and printable: <https://www.vimninja.com/keyboard>
