@@ -85,6 +85,12 @@ The "State Estimation" section provides a comprehensive understanding of how to 
 - **[Setting Up OptiTrack Mocap System](/wiki/state-estimation/optitrack-mocap/)**
   Setup and integration guide for OptiTrack motion capture workflows with ROS and PX4 external position estimation.
 
+- **[Radar Odometry](/wiki/state-estimation/radar-odometry/)**
+  Practical guide to radar-only (IMU-free) odometry with a single 4D imaging radar, based on a ROS 2 port of Radar4Motion. Explains what radar point clouds contain, why they are sparse and noisy, and why restricting the estimator to SE(2) stabilizes odometry on ground vehicles.
+  - Radar point fields (range, azimuth, elevation, Doppler, RCS) and power-to-RCS conversion.
+  - Why elevation is the weakest measurement and how it causes out-of-plane drift.
+  - Planar ICP, base-frame pose projection, and evaluating radar odometry with ATE/RPE.
+
 ## Resources
 
 - [AMCL ROS Wiki](http://wiki.ros.org/amcl)
