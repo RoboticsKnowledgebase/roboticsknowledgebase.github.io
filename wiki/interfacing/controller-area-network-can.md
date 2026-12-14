@@ -96,6 +96,7 @@ Common USB-to-CAN adapters include:
 - CANable
 - Kvaser CAN adapters
 - PEAK-System PCAN adapters
+- CSS Electronics CANsub (python-can via python-can-cansub, SocketCAN on Linux via its daemon)
 - ValueCAN
 - Seeed USB-CAN adapters
 
