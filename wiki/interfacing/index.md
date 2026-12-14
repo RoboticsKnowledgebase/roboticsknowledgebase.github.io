@@ -33,6 +33,9 @@ This section delves into **interfacing techniques and tools** for robotics appli
 - **[Interfacing Streamlit, ROS2, and HTML/CSS/JS for Visualizations](/wiki/interfacing/interfacing-streamlit-ros2-and-html-css-js-for-visualization/)**
   A practical architecture and implementation guide for combining Streamlit, ROS2, and web components to build real-time robotics visualization dashboards.
 
+- **[Iterfacing with RobotEQ motor controllers](/wiki/interfacing/roboteq-motor-controllers/)**
+  A comprehensive guide to interfacing RobotEQ motor drivers, including configuration, serial communication, onboard scripting, and ROS integration.
+
 ## Resources
 
 ### General Tools and Frameworks
