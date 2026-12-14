@@ -26,6 +26,9 @@ This section dives into various sensing modalities such as GPS modules, fiducial
 - **[Camera Calibration](/wiki/sensing/camera-calibration/):**
   Emphasizes the importance of calibrating cameras for minimizing errors and improving vision system accuracy. Includes references to key calibration resources.
 
+- **[Practical Camera Calibration with mrcal](/wiki/sensing/mrcal-camera-calibration/):**
+  A tutorial on calibrating mono, stereo, and wide-angle cameras with mrcal, centered on validating the result with projection uncertainty, cross-validation, and residual analysis instead of trusting the RMS error alone.
+
 - **[Camera-IMU Calibration using Kalibr](/wiki/sensing/camera-imu-calibration/):**
   Details the Kalibr library for simultaneous IMU and camera calibration, including example setups and tips for accurate calibration.
 
